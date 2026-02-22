@@ -1,0 +1,2 @@
+[console_scripts]
+finstmt = finstmt.cli:main

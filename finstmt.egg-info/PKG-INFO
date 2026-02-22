@@ -1,0 +1,80 @@
+Metadata-Version: 2.4
+Name: finstmt
+Version: 0.1.0
+Summary: Free income statement extractor from annual report PDFs to CSV/XLSX.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: orjson>=3.10.0
+Requires-Dist: openpyxl>=3.1.2
+Requires-Dist: pandas>=2.2.0
+Requires-Dist: pdfplumber>=0.11.0
+Requires-Dist: pydantic>=2.7.0
+Requires-Dist: pypdf>=4.2.0
+Requires-Dist: python-dateutil>=2.9.0
+Requires-Dist: rapidfuzz>=3.9.0
+Requires-Dist: requests>=2.32.0
+Requires-Dist: typer>=0.12.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2.0; extra == "dev"
+Requires-Dist: pytest-cov>=5.0.0; extra == "dev"
+Provides-Extra: ui
+Requires-Dist: streamlit>=1.40.0; extra == "ui"
+
+# Financial Statement Extraction to Excel/CSV
+
+`finstmt` extracts income statement line items from annual report PDFs and exports analysis-ready data.
+
+## Features
+- Native text PDF extraction (single file or folder batch).
+- Canonical mapping for US GAAP + IFRS income statement labels.
+- Latest year extraction by default (or manual year override).
+- Deterministic parsing first, optional local Ollama fallback for unresolved label mapping.
+- Output:
+  - CSV (`Data` table in long format)
+  - XLSX (`Data`, `QA_Flags`, `Metadata`, `Calculations`)
+
+## Install
+```bash
+pip install -e .
+```
+
+With frontend UI:
+```bash
+pip install -e .[ui]
+```
+
+## Usage
+Single file:
+```bash
+finstmt extract ./reports/acme_2024_annual_report.pdf --out ./out
+```
+
+Batch folder:
+```bash
+finstmt extract ./reports --out ./out
+```
+
+Common options:
+```bash
+finstmt extract ./reports --out ./out \
+  --min-confidence 0.8 \
+  --page-hint 45-60 \
+  --currency-override USD \
+  --unit-override millions \
+  --year-override 2025 \
+  --enable-llm-fallback \
+  --ollama-model qwen2.5:3b-instruct \
+  --log-level INFO
+```
+
+## Notes
+- v1 targets English native-text PDFs; OCR/scanned PDFs are out of scope.
+- Numeric values are extracted from parsed table/text only; LLM is never used for numeric extraction.
+
+## Minimal Frontend (Upload PDF -> Download CSV/XLSX)
+Run:
+```bash
+streamlit run finstmt/ui.py
+```
+
+Then open the local URL shown by Streamlit (usually `http://localhost:8501`), upload a PDF, and click **Extract to CSV/XLSX**.
